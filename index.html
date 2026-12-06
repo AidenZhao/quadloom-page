@@ -263,20 +263,20 @@
       <div class="compare__pair">
         <div class="compare__side">
           <picture>
-            <source srcset="media/compare-a.avif" type="image/avif">
-            <img src="media/compare-a.jpg" width="700" height="760" loading="lazy" decoding="async" alt="A smiling bust retopologized with QuadLoom. The highlighted edge loops form closed rings around each eye and around the mouth.">
+            <source type="image/avif" srcset="media/compare-a.avif 700w, media/compare-a-2x.avif 1400w" sizes="(max-width: 719px) 91vw, min(45.6vw, 534px)">
+            <img src="media/compare-a.jpg" srcset="media/compare-a.jpg 700w, media/compare-a-2x.jpg 1400w" sizes="(max-width: 719px) 91vw, min(45.6vw, 534px)" width="700" height="760" loading="lazy" decoding="async" alt="A woman's head retopologized with QuadLoom, shown in green. Three loops of quads close around each eye, in blue, and three around the mouth, in yellow.">
           </picture>
         </div>
         <div class="compare__side">
           <picture>
-            <source srcset="media/compare-b.avif" type="image/avif">
-            <img src="media/compare-b.jpg" width="700" height="760" loading="lazy" decoding="async" alt="The same bust remeshed with Instant Meshes. The highlighted edge loops run across the whole head instead of closing around the features.">
+            <source type="image/avif" srcset="media/compare-b.avif 700w, media/compare-b-2x.avif 1400w" sizes="(max-width: 719px) 91vw, min(45.6vw, 534px)">
+            <img src="media/compare-b.jpg" srcset="media/compare-b.jpg 700w, media/compare-b-2x.jpg 1400w" sizes="(max-width: 719px) 91vw, min(45.6vw, 534px)" width="700" height="760" loading="lazy" decoding="async" alt="The same head remeshed with QuadriFlow at the same face budget, shown in red. The strips traced from the same places run across the face and over the head, and none of them closes.">
           </picture>
         </div>
       </div>
       <figcaption class="compare__cap">
-        <p><b class="tone-ok">QuadLoom</b>The highlighted loops close around each eye and around the mouth.</p>
-        <p><b class="tone-bad">Instant Meshes</b>The loops through the same places run across the whole head.</p>
+        <p><b class="tone-ok">QuadLoom</b>Three loops of quads close around each eye, and three around the mouth.</p>
+        <p><b class="tone-bad">QuadriFlow</b>At the same face budget, the strips traced from the same places run across the head. None of them closes.</p>
       </figcaption>
     </figure>
   </div>
