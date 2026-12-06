@@ -912,9 +912,10 @@ pre code { display: block; padding: 0; background: none; white-space: pre; font-
 }
 
 @media (max-width: 719px) {
-  /* the ring goes around the title only (see initLoom), so the text below has to clear its front band */
+  /* the ring goes around the title only, so the text below has to clear its near side:
+     initLoom() measures how far that reaches and sets --loom-gap; the fallback is close to it */
   .hero__tag br { display: none; }
-  .hero__authors { margin-top: 80px; }
+  .js .hero__authors { margin-top: var(--loom-gap, calc(70px + 13.5vw)); }
   .film { margin-top: 60px; }
 }
 

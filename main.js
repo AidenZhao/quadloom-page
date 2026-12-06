@@ -129,21 +129,27 @@
   function initLoom() {
     const canvas = $('.hero__loom');
     const hero = $('.hero'), copy = $('.hero__copy'), film = $('.film');
-    const title = $('.hero__title'), tag = $('.hero__tag');
-    if (!canvas || !copy || !title || !tag) return;
+    const title = $('.hero__title'), tag = $('.hero__tag'), authors = $('.hero__authors');
+    if (!canvas || !copy || !title || !tag || !film) return;
     const ctx = canvas.getContext('2d');
 
     const U = 136, V = 4;            // columns around, rows across
     const D = 3.3;                   // camera distance, in ring radii
     let BAND = .098;                 // half width of the band, in ring radii (set in layout)
+    const TWIST = .2, SWAY = .52, RIPPLE = .16;   // the band's twist: a constant, and two waves that travel around it
+    const LIFT = .034;               // how far the band rides up and down, in ring radii
     const LAP = 24;                  // seconds per lap of the build front
     const LIFE = .93 * U, FADE = .1 * U, LAG = 3.2;
     const STAGE_LOOP = [4, 2, 0, 2, 4];   // build order of the loop lines j = 0..4
     const STAGE_SPOKE = [3, 1, 1, 3];     // spokes between loop j and j + 1
     const COOL = [213, 222, 236], HOT = [248, 205, 146];
     const NA = 14, NH = 5;                // alpha and heat buckets
+    // A mouse rolls the ring a little either way and, in the lower half of the window, leans it
+    // open. It never leans it shut: layout() fits the ring as tight as it may go.
+    const pointer = !reduceMotion && !matchMedia('(hover: none)').matches;
+    const ROLL = pointer ? .035 : 0, LEAN = pointer ? .04 : 0;
 
-    let W = 0, H = 0, dpr = 1;
+    let W = 0, H = 0, dpr = 1, narrow = false;
     let cx = 0, cy = 0, R = 0, tilt = .45;
     let roll = 0, rollT = 0, lean = 0, leanT = 0;
     let visible = true, raf = 0, t0 = performance.now(), fade = 0;
@@ -159,38 +165,142 @@
       styles.push(`rgba(${c[0]},${c[1]},${c[2]},${al.toFixed(3)})`);
     }
 
+    /* ── Fitting the ring around the text ──
+       The band twists and rides up and down as it turns, so its edges wander by tens of pixels.
+       The ring is therefore fitted against everything the band can ever reach, not against where
+       it happens to be: none of its lines may cross the small text or the buttons at any time.
+       (The title is another matter. The far side arches right over it and now and then slips
+       behind the shoulders of its first and last letter, which is the look.) */
+    const NT = 360;                  // samples along half the ring; the other half mirrors it
+    const SIN = new Float32Array(NT + 1), COS = new Float32Array(NT + 1);
+    for (let i = 0; i <= NT; i++) { SIN[i] = Math.sin(i / NT * Math.PI); COS[i] = Math.cos(i / NT * Math.PI); }
+    const ROLLS = ROLL ? [0, ROLL, -ROLL] : [0];       // as it is, and rolled either way by the pointer
+    const RC = ROLLS.map(Math.cos), RS = ROLLS.map(Math.sin);
+    const range = document.createRange();
+
+    // Everything a cross-section of the band can reach, as offsets [outward, up] from the centre
+    // line of the ring. The outline is enough: the fit only looks for the extremes.
+    function sweep() {
+      const pts = [];
+      const lo = TWIST - SWAY - RIPPLE, hi = TWIST + SWAY + RIPPLE;
+      for (const up of [-LIFT, LIFT]) {
+        for (let i = 0; i <= 8; i++) {
+          const phi = lerp(lo, hi, i / 8), c = BAND * Math.cos(phi), s = BAND * Math.sin(phi);
+          for (let v = -1; v <= 1; v += i % 8 ? 2 : .25) pts.push(v * c, up + v * s);
+        }
+      }
+      return pts;
+    }
+
+    // Where the band can get to at tilt a, in ring radii from the centre of the ring, y down:
+    // over each line the lowest point of the far side (.far), under it the highest point of the
+    // near side (.near), and the lowest point of the near side (.low). A line reaches `half` to
+    // either side of the centre.
+    function reach(a, lines, pts) {
+      const ca = Math.cos(a), sa = Math.sin(a);
+      for (const e of lines) { e.far = -9; e.near = 9; e.low = -9; }
+      for (let i = 0; i <= NT; i++) {
+        const s = SIN[i], c = COS[i];
+        for (let p = 0; p < pts.length; p += 2) {
+          const rad = 1 + pts[p], up = pts[p + 1];
+          const k = D / (D - up * sa - c * rad * ca);
+          const X = s * rad * k, Y = (c * rad * sa - up * ca) * k;
+          for (let r = 0; r < RC.length; r++) {
+            const x = Math.abs(X * RC[r] + Y * RS[r]), y = Y * RC[r] - X * RS[r];
+            for (const e of lines) {
+              if (x > e.half) continue;
+              if (c < 0) { if (y > e.far) e.far = y; }
+              else { if (y < e.near) e.near = y; if (y > e.low) e.low = y; }
+            }
+          }
+        }
+      }
+    }
+
+    // Where a box starts below the top of the hero. Offsets, not client rectangles: the entrance
+    // animation moves the rectangles while it runs. (An animated ancestor counts as an offset parent.)
+    const topOf = el => { let y = 0; for (let n = el; n && n !== hero; n = n.offsetParent) y += n.offsetTop; return y; };
+
+    // One line of the copy: how far its ink reaches to either side of the centre, and its box from
+    // top to bottom.
+    function line(el, left) {
+      let b;
+      if (el.matches('.btn')) b = el.getBoundingClientRect();
+      else { range.selectNodeContents(el); b = range.getBoundingClientRect(); }
+      if (!b.width) return null;
+      const t = topOf(el);
+      return { el, half: Math.max(W / 2 - (b.left - left), b.right - left - W / 2), t, b: t + el.offsetHeight };
+    }
+
     function layout() {
-      const hr = hero.getBoundingClientRect();
-      const cr = copy.getBoundingClientRect();
-      const fr = film.getBoundingClientRect();
-      W = hr.width;
-      H = Math.min(hr.height, fr.top - hr.top + fr.height * .5);
+      const left = hero.getBoundingClientRect().left;
+      W = hero.offsetWidth;
+      narrow = W < 720;
+      R = narrow ? Math.max(W * .7, 250) : Math.min(W * .425, 690);
+      BAND = narrow ? .084 : .098;
+
+      // The ring goes around the whole text block. On a phone the block is too tall for that, so it
+      // goes around the title and its tag line only, and the rest sits below its near side.
+      const lines = [];
+      for (const el of copy.children) for (const item of (el.matches('.hero__cta') ? el.children : [el])) {
+        const l = line(item, left);
+        if (l) lines.push(l);
+      }
+      const cut = narrow ? lines.findIndex(l => l.el === tag) + 1 : lines.length;
+      const inside = lines.slice(0, cut), below = lines.slice(cut);
+      if (!inside.length) return;
+      const AIR = narrow ? 10 : 18, SIDE = 10;           // the least a line of the band keeps from the text
+      const scaled = list => list.map(e => ({ half: (e.half + SIDE) / R, t: e.t, b: e.b }));
+
+      // The look it is drawn for: the hole as tall as the block plus some air, measured on a flat band.
+      const top = inside[0].t, bottom = Math.max(...inside.map(e => e.b));
+      const padT = narrow ? Math.max(26, R * .07) : 46, padB = narrow ? 30 : 52;
+      const need = bottom - top + padT + padB;
+      const inner = 1 - BAND * 1.35;
+      const span = a => R * inner * Math.sin(a) * (D / (D - inner * Math.cos(a)) + D / (D + inner * Math.cos(a)));
+      const rest = a => top - padT + R * inner * Math.sin(a) * D / (D + inner * Math.cos(a));
+      let a0 = .12, a1 = 1.16;
+      for (let i = 0; i < 24; i++) { const mid = (a0 + a1) / 2; if (span(mid) < need) a0 = mid; else a1 = mid; }
+      const flat = (a0 + a1) / 2;
+
+      // Then the guarantee: with its far side kept where it is, the ring opens until the band,
+      // wherever it twists to, stays clear of every line inside it.
+      const pts = sweep();
+      const guard = scaled(inside.filter(e => e.el !== title));
+      let lo = 0, hi = 0;
+      const fits = a => {
+        reach(a, guard, pts);
+        lo = -1e9; hi = 1e9;
+        for (const e of guard) { lo = Math.max(lo, e.b + AIR - R * e.near); hi = Math.min(hi, e.t - AIR - R * e.far); }
+        return lo <= Math.min(hi, rest(a));
+      };
+      let ok = guard.length > 0 && fits(flat);
+      tilt = flat;
+      if (guard.length && !ok) {
+        a0 = flat; a1 = 1.16;
+        for (let i = 0; i < 10; i++) { const mid = (a0 + a1) / 2; if (fits(mid)) a1 = mid; else a0 = mid; }
+        ok = fits(a1);
+        if (ok) tilt = a1;                   // if not, a line is too wide for any ring: leave it as it was drawn
+      }
+      cx = W / 2;
+      cy = ok ? clamp(rest(tilt), lo, hi) : rest(tilt);
+
+      // On a phone the lines below the ring start where its near side can no longer reach them.
+      if (narrow && authors && below.length) {
+        const under = scaled(below);
+        reach(tilt, under, pts);
+        let push = -1e9;
+        for (const e of under) push = Math.max(push, cy + R * e.low + AIR + 2 - e.t);
+        const gap = parseFloat(getComputedStyle(authors).marginTop) || 0;
+        hero.style.setProperty('--loom-gap', Math.max(40, Math.ceil(gap + push)) + 'px');
+      } else hero.style.removeProperty('--loom-gap');
+
+      H = Math.min(hero.offsetHeight, topOf(film) + film.offsetHeight * .5);
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       while (W * H * dpr * dpr > 4.6e6 && dpr > 1) dpr -= .25;
       canvas.style.height = H + 'px';
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
-
-      // Fit the hole of the ring around the text block. On a phone the block is too tall for that,
-      // so the ring goes around the title and its tag line only and the rest sits below it.
-      const narrow = W < 720;
-      const top = (narrow ? title.getBoundingClientRect() : cr).top - hr.top;
-      const bottom = (narrow ? tag.getBoundingClientRect() : cr).bottom - hr.top;
-      R = narrow ? Math.max(W * .7, 250) : Math.min(W * .425, 690);
-      BAND = narrow ? .084 : .098;
-      const padT = narrow ? 26 : 46, padB = narrow ? 30 : 52;
-      const need = bottom - top + padT + padB;
-      const span = a => {
-        const s = Math.sin(a), c = Math.cos(a), inner = 1 - BAND * 1.35;
-        return R * inner * s * (D / (D - inner * c) + D / (D + inner * c));
-      };
-      let lo = .12, hi = 1.16;
-      for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2; if (span(mid) < need) lo = mid; else hi = mid; }
-      tilt = (lo + hi) / 2;
-      const inner = 1 - BAND * 1.35;
-      const back = R * inner * Math.sin(tilt) * D / (D + inner * Math.cos(tilt));
-      cx = W / 2;
-      cy = top - padT + back;
     }
 
     function project(t) {
@@ -200,8 +310,8 @@
       for (let i = 0; i <= U; i++) {
         const th = (i / U) * Math.PI * 2 + spin;
         const s = Math.sin(th), c = Math.cos(th);
-        const phi = .2 + .52 * Math.sin(2 * th - t * .21) + .16 * Math.sin(3 * th + t * .13);
-        const lift = .034 * Math.sin(3 * th + t * .27);
+        const phi = TWIST + SWAY * Math.sin(2 * th - t * .21) + RIPPLE * Math.sin(3 * th + t * .13);
+        const lift = LIFT * Math.sin(3 * th + t * .27);
         const cp = Math.cos(phi), sp = Math.sin(phi);
         for (let j = 0; j <= V; j++) {
           const v = (j / V) * 2 - 1;
@@ -352,10 +462,11 @@
     addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(relayout, 120); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
     addEventListener('load', relayout);
-    if (!reduceMotion && !matchMedia('(hover: none)').matches) {
+    if (pointer) {
       hero.addEventListener('pointermove', e => {
-        rollT = (e.clientX / innerWidth - .5) * -.07;
-        leanT = (e.clientY / innerHeight - .5) * .08;
+        rollT = (.5 - clamp(e.clientX / innerWidth)) * 2 * ROLL;
+        // on a narrow window the text below the ring leaves no room to lean into
+        leanT = narrow ? 0 : clamp(e.clientY / innerHeight * 2 - 1) * LEAN;
       });
       hero.addEventListener('pointerleave', () => { rollT = 0; leanT = 0; });
     }
