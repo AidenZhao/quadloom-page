@@ -3,6 +3,7 @@
 The project page of **QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology** by Yuming Zhao
 and Junhui Hou (City University of Hong Kong).
 
+- Paper: <https://arxiv.org/abs/2612.09587>
 - Page: <https://aidenzhao.github.io/quadloom-page/>
 - Code: <https://github.com/AidenZhao/QuadLoom>
 

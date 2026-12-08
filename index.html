@@ -11,7 +11,11 @@
 <meta name="citation_author_institution" content="City University of Hong Kong">
 <meta name="citation_author" content="Hou, Junhui">
 <meta name="citation_author_institution" content="City University of Hong Kong">
-<meta name="citation_publication_date" content="2026">
+<meta name="citation_publication_date" content="2026/12/06">
+<meta name="citation_online_date" content="2026/12/06">
+<meta name="citation_arxiv_id" content="2612.09587">
+<meta name="citation_abstract_html_url" content="https://arxiv.org/abs/2612.09587">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.09587">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark">
 <link rel="canonical" href="https://aidenzhao.github.io/quadloom-page/">
@@ -54,7 +58,18 @@
   "programmingLanguage": "Python",
   "license": "https://opensource.org/licenses/MIT",
   "version": "0.1.0",
-  "url": "https://aidenzhao.github.io/quadloom-page/"
+  "url": "https://aidenzhao.github.io/quadloom-page/",
+  "citation": {
+    "@type": "ScholarlyArticle",
+    "name": "QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology",
+    "author": [
+      { "@type": "Person", "name": "Yuming Zhao" },
+      { "@type": "Person", "name": "Junhui Hou" }
+    ],
+    "datePublished": "2026-12-06",
+    "identifier": "arXiv:2612.09587",
+    "url": "https://arxiv.org/abs/2612.09587"
+  }
 }
 </script>
 </head>
@@ -116,12 +131,9 @@
       <a class="btn btn--solid" href="https://github.com/AidenZhao/QuadLoom" rel="noopener">
         <svg aria-hidden="true"><use href="#i-github"/></svg>View on GitHub
       </a>
-      <!-- arXiv: the preprint is submitted but not online yet. When it is, replace this <span> with
-           <a class="btn btn--ghost" href="https://arxiv.org/abs/XXXX.XXXXX" rel="noopener"><svg aria-hidden="true"><use href="#i-paper"/></svg>arXiv</a>
-           and add the identifier to the BibTeX entry in the Citation section. -->
-      <span class="btn btn--ghost btn--soon" role="link" aria-disabled="true" aria-label="arXiv preprint, coming soon">
-        <svg aria-hidden="true"><use href="#i-paper"/></svg>arXiv<small>soon</small>
-      </span>
+      <a class="btn btn--ghost btn--paper" href="https://arxiv.org/abs/2612.09587" rel="noopener">
+        <svg aria-hidden="true"><use href="#i-paper"/></svg>arXiv
+      </a>
       <a class="btn btn--ghost" href="#start">Get started<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
@@ -164,6 +176,10 @@
       <div class="head">
         <p class="eyebrow" data-reveal><i></i>Paper</p>
         <h2 class="title title--sm" data-reveal><em>Abstract</em></h2>
+        <ul class="docs docs--paper" data-reveal>
+          <li><a class="doc" href="https://arxiv.org/abs/2612.09587" rel="noopener"><b>arXiv:2612.09587</b><span>Preprint · cs.AI · 6 Dec 2026</span><svg aria-hidden="true"><use href="#i-out"/></svg></a></li>
+          <li><a class="doc" href="https://arxiv.org/pdf/2612.09587" rel="noopener"><b>PDF</b><span>The full paper</span><svg aria-hidden="true"><use href="#i-out"/></svg></a></li>
+        </ul>
       </div>
       <p class="abstract__text" data-reveal>Retopology, which rebuilds a dense surface as a clean quad mesh whose edge loops follow its shape and deformation, is an essential but still largely manual step in 3D content creation. Traditional field-aligned remeshing methods align quads with curvature and sharp features, but they overlook how the surface will deform. Recent learning-based methods generate artist-like meshes directly, yet they are limited by the scarcity of quad data and resort to synthetic quad meshes, which lack high-level semantic information such as closed edge loops. To address these limitations, we introduce <strong>QuadLoom</strong>, to our knowledge the first agent for retopology, which exploits the artistic knowledge of large language models (LLMs) to build artist-style quad meshes without any training. Since LLMs are still insensitive to scale, an image model first sketches the intended edge flow over renders of the input, which is converted into an ordered plan of modeling operations. Following the plan, an LLM agent builds the mesh region by region with artist-style modeling tools, and each round is verified by an independent critic and deterministic checks on validity and shape fidelity. Furthermore, we construct <strong>RetopoBench</strong> to evaluate retopology against artist meshes. Experiments on generated meshes demonstrate that QuadLoom outperforms seven field-based and generative baselines in edge-flow quality.</p>
     </div>
@@ -583,11 +599,11 @@
         <p class="eyebrow" data-reveal><i></i>Citation</p>
         <h2 class="title title--sm" data-reveal>Cite <em>QuadLoom.</em></h2>
         <p class="lead" data-reveal>If QuadLoom is useful in your work, please cite the paper.</p>
-        <p class="cite__note" data-reveal>The preprint has been submitted to arXiv. Its identifier will be added here once it is online.</p>
+        <p class="cite__note" data-reveal>The preprint is <a href="https://arxiv.org/abs/2612.09587" rel="noopener">arXiv:2612.09587</a>, submitted on 6 December 2026.</p>
       </div>
       <div class="bib" data-reveal>
         <button class="copy" type="button" data-copy aria-label="Copy the BibTeX entry"><svg class="is-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="is-done" aria-hidden="true"><use href="#i-check"/></svg></button>
-<pre><code><span class="bl"><span class="c-fn">@article</span>{zhao2026quadloom,</span><span class="bl bl--f">  <span class="c-key">title</span>   = {<span class="c-arg">QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology</span>},</span><span class="bl bl--f">  <span class="c-key">author</span>  = {<span class="c-arg">Zhao, Yuming and Hou, Junhui</span>},</span><span class="bl bl--f">  <span class="c-key">journal</span> = {<span class="c-arg">arXiv preprint</span>},</span><span class="bl bl--f">  <span class="c-key">year</span>    = {<span class="c-arg">2026</span>}</span><span class="bl">}</span></code></pre>
+<pre><code><span class="bl"><span class="c-fn">@article</span>{zhao2026quadloom,</span><span class="bl bl--f">  <span class="c-key">title</span>   = {<span class="c-arg">QuadLoom: Agentic Edge-Flow Planning and Construction for Quad Mesh Retopology</span>},</span><span class="bl bl--f">  <span class="c-key">author</span>  = {<span class="c-arg">Zhao, Yuming and Hou, Junhui</span>},</span><span class="bl bl--f">  <span class="c-key">journal</span> = {<span class="c-arg">arXiv preprint arXiv:2612.09587</span>},</span><span class="bl bl--f">  <span class="c-key">year</span>    = {<span class="c-arg">2026</span>}</span><span class="bl">}</span></code></pre>
       </div>
     </div>
   </div>
@@ -602,6 +618,7 @@
     <div class="foot__row">
       <p>Released under the <a href="https://github.com/AidenZhao/QuadLoom/blob/main/LICENSE" rel="noopener">MIT License</a>. © 2026 Yuming Zhao and Junhui Hou.</p>
       <ul>
+        <li><a href="https://arxiv.org/abs/2612.09587" rel="noopener">arXiv</a></li>
         <li><a href="https://github.com/AidenZhao/QuadLoom" rel="noopener">GitHub</a></li>
         <li><a href="https://github.com/AidenZhao/QuadLoom/releases" rel="noopener">Releases</a></li>
         <li><a href="https://github.com/AidenZhao/QuadLoom/issues" rel="noopener">Issues</a></li>

@@ -209,17 +209,8 @@ code {
 .btn--ghost:hover { background: rgba(255, 255, 255, .09); border-color: rgba(255, 255, 255, .3); }
 .btn--ghost svg { transition: transform .35s var(--ease-out); }
 .btn--ghost:hover svg { transform: translateX(3px); }
-/* a link that is not live yet (the arXiv preprint) */
-.btn--soon { gap: 9px; color: var(--text-2); border-style: dashed; background: transparent; cursor: default; user-select: none; }
-.btn--soon:hover { background: transparent; border-color: var(--line-2); }
-.btn--soon:hover svg { transform: none; }
-.btn--soon:active { transform: none; }
-.btn--soon svg { opacity: .8; }
-.btn--soon small {
-  margin-left: 2px; padding: 4px 8px 3px; border-radius: 999px;
-  font: 500 .6rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
-  color: var(--amber-hi); background: var(--amber-ink); box-shadow: inset 0 0 0 1px rgba(226, 166, 90, .32);
-}
+/* the arXiv link: its icon leads the label, so it lifts on hover instead of sliding toward the text */
+.btn--paper:hover svg { transform: translateY(-2px); }
 
 /* ───────────── Hero ───────────── */
 .hero {
@@ -860,6 +851,8 @@ pre code { display: block; padding: 0; background: none; white-space: pre; font-
 .docs span { font-size: .86rem; color: var(--text-3); }
 .docs svg { position: absolute; right: 18px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--text-3); transition: color .3s, transform .4s var(--ease-out); }
 .docs a:hover svg { color: var(--amber-hi); transform: translate(2px, -2px); }
+/* the paper's links, stacked under the Abstract heading */
+.docs--paper { grid-template-columns: minmax(0, 1fr); max-width: 21rem; margin-top: clamp(26px, 3vw, 38px); }
 
 /* ───────────── Citation ───────────── */
 .cite { padding-top: 0; padding-bottom: clamp(56px, 6.5vw, 96px); }
